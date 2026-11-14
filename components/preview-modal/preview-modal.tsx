@@ -96,6 +96,11 @@ function PreviewGallery({ ad, onClose, trigger }: PreviewGalleryProps) {
             trigger?.focus({ preventScroll: true })
           }}
           onKeyDown={(event) => {
+            if (event.defaultPrevented) return
+            if (event.key === "Escape") {
+              event.preventDefault()
+              onClose()
+            }
             if (event.key === "ArrowRight") navigate(goNext)
             if (event.key === "ArrowLeft") navigate(goPrev)
           }}
