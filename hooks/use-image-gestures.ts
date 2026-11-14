@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 interface UseImageGesturesOptions {
   onNext: () => void
@@ -18,6 +18,7 @@ export default function useImageGestures({
   const [isDragging, setIsDragging] = useState(false)
   const [isDraggingHorizontal, setIsDraggingHorizontal] = useState(false)
   const [showControls, setShowControls] = useState(true)
+  const [isPinchingOrPanning, setIsPinchingOrPanning] = useState(false)
 
   // Touch tracking refs
   const touchStart = useRef<{ x: number; y: number; time: number } | null>(null)
@@ -37,14 +38,9 @@ export default function useImageGestures({
     setTranslate({ x: 0, y: 0 })
   }, [])
 
-  const reset = useCallback(() => {
-    resetZoom()
-    setShowControls(true)
-    setDragY(0)
-    setDragX(0)
-    setIsDragging(false)
-    setIsDraggingHorizontal(false)
-  }, [resetZoom])
+  useEffect(() => () => {
+    if (tapTimeout.current) clearTimeout(tapTimeout.current)
+  }, [])
 
   const toggleControls = useCallback(() => {
     setShowControls((v) => !v)
@@ -61,11 +57,13 @@ export default function useImageGestures({
       }
       dragStartY.current = e.touches[0].clientY
     } else if (e.touches.length === 1 && scale > 1) {
+      setIsPinchingOrPanning(true)
       panStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
       panStartTranslate.current = { ...translate }
       touchStart.current = null
       dragStartY.current = null
     } else if (e.touches.length === 2) {
+      setIsPinchingOrPanning(true)
       touchStart.current = null
       dragStartY.current = null
       setIsDragging(false)
@@ -155,6 +153,7 @@ export default function useImageGestures({
     if (e.touches.length === 0) {
       panStart.current = null
     }
+    setIsPinchingOrPanning(pinchStartDist.current !== null || panStart.current !== null)
 
     // Pinch to close
     if (e.touches.length === 0 && scale < 0.7) {
@@ -166,6 +165,7 @@ export default function useImageGestures({
     if (isDraggingHorizontal && e.touches.length === 0) {
       didGesture.current = true
       if (Math.abs(dragX) > 80) {
+        resetZoom()
         if (dragX < 0) onNext()
         else onPrev()
       }
@@ -198,6 +198,7 @@ export default function useImageGestures({
 
       if (absDx > 50 && dt < 350 && absDx > absDy * 1.5) {
         didGesture.current = true
+        resetZoom()
         if (dx < 0) onNext()
         else onPrev()
       }
@@ -225,7 +226,7 @@ export default function useImageGestures({
 
   const imageStyle = {
     transform: `scale(${scale}) translate(${translate.x / scale}px, ${translate.y / scale}px)`,
-    transition: pinchStartDist.current !== null || panStart.current !== null ? 'none' : 'transform 0.15s ease-out',
+    transition: isPinchingOrPanning ? 'none' : 'transform 0.15s ease-out',
   }
 
   const backdropOpacity = isDragging ? 0.9 - dragProgress * 0.5 : 0.9
@@ -233,11 +234,7 @@ export default function useImageGestures({
   return {
     scale,
     showControls,
-    isDragging,
-    isDraggingHorizontal,
-    dragX,
     resetZoom,
-    reset,
     handlers: { onTouchStart, onTouchMove, onTouchEnd },
     containerStyle,
     imageStyle,

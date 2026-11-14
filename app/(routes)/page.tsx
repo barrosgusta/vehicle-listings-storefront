@@ -3,15 +3,17 @@ import Container from "@/components/ui/container"
 import { Suspense } from "react"
 import FeaturedListingsList from "./components/featured-listings-list"
 import HeroSection from "@/components/hero-section"
+import { isDemoMode } from "@/lib/storefront-config"
+import { parseSearchParams, type SearchParams } from "@/lib/search-params"
 
 export const dynamic = "force-dynamic"
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+  searchParams: Promise<SearchParams>
 }) {
-  const params = await searchParams
+  const filters = parseSearchParams(await searchParams, isDemoMode() ? 4 : 12)
 
   return (
     <Container>
@@ -23,7 +25,7 @@ export default async function HomePage({
               <ListingListSkeleton title="Showroom" />
             }
           >
-            <FeaturedListingsList searchParams={params} />
+            <FeaturedListingsList filters={filters} />
           </Suspense>
         </div>
       </div>

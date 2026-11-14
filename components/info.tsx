@@ -14,6 +14,7 @@ import { motion } from "motion/react"
 type InfoProps = {
   data: CarAd
   fipePrice?: string | null
+  demo: boolean
 }
 
 const specs = (data: CarAd) => [
@@ -36,7 +37,7 @@ const specs = (data: CarAd) => [
   },
 ]
 
-export default function Info({ data, fipePrice }: InfoProps) {
+export default function Info({ data, fipePrice, demo }: InfoProps) {
   const handleWhatsApp = () => {
     window.location.href = `https://wa.me/55${data.seller.phone}`
   }
@@ -72,9 +73,10 @@ export default function Info({ data, fipePrice }: InfoProps) {
             className="bg-[#25D366] gap-1 text-black border-none hover:bg-[#25D366]/80 rounded-xl p-5 shadow-sm w-full sm:w-auto"
             variant="secondary"
             onClick={handleWhatsApp}
+            disabled={demo}
           >
             <AiOutlineWhatsApp size={20} />
-            <p className="text-xs md:text-sm">Conversar com o vendedor</p>
+            <p className="text-xs md:text-sm">{demo ? "Contato indisponível na demo" : "Conversar com o vendedor"}</p>
           </Button>
         </motion.div>
       </motion.div>

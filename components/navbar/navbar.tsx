@@ -8,9 +8,10 @@ import { motion } from "motion/react"
 
 type NavbarProps = {
   className?: string
+  demo: boolean
 }
 
-export default function Navbar({ className }: NavbarProps) {
+export default function Navbar({ className, demo }: NavbarProps) {
   return (
     <motion.nav
       initial={{ opacity: 0, y: -8 }}
@@ -35,7 +36,7 @@ export default function Navbar({ className }: NavbarProps) {
               <p className="font-semibold text-sm tracking-tight text-foreground leading-tight">Projeto Classificado</p>
             </Link>
           </motion.div>
-          <NavbarActions frontEndUrl={process.env.NEXT_PUBLIC_ADMIN_URL!} />
+          <NavbarActions demo={demo} frontEndUrl={process.env.NEXT_PUBLIC_ADMIN_URL} />
         </div>
       </Container>
     </motion.nav>

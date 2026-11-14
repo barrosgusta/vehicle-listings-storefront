@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/storefront-config"
 import { notFound } from "next/navigation"
 import getListing from "@/actions/get-listing"
 import { registerAccess } from "@/actions/register-access"
@@ -20,12 +21,12 @@ export default async function AdPage({ params }: AdPageProps) {
 
   if (!ad) notFound()
 
-  await registerAccess(adId)
-
-  let fipePrice: string | null = null
-  if (ad.yearId && ad.brand?.id && ad.model?.id && ad.year?.id) {
-    fipePrice = await getFipePrice(ad.brand.id, ad.model.id, ad.year.id)
-  }
+  const [, fipePrice] = await Promise.all([
+    registerAccess(adId),
+    ad.yearId && ad.brand?.id && ad.model?.id && ad.year?.id
+      ? getFipePrice(ad.brand.id, ad.model.id, ad.year.id)
+      : null,
+  ])
 
   return (
     <div className="relative pt-72 md:pt-96">
@@ -45,7 +46,7 @@ export default async function AdPage({ params }: AdPageProps) {
         <div>
           <div className="info-card-enter backdrop-blur-xl bg-card/80 rounded-2xl shadow-sm border border-border/50">
             <div className="p-6">
-              <Info data={ad} fipePrice={fipePrice} />
+              <Info data={ad} fipePrice={fipePrice} demo={isDemoMode()} />
               <div className="mt-5 md:px-3">
                 <FormattedMarkdown markdown={ad.description} />
               </div>

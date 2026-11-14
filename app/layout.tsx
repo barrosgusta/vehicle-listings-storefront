@@ -3,20 +3,13 @@ import Navbar from "@/components/navbar/navbar"
 
 import "./globals.css"
 import type { Metadata } from "next"
-import { Geist, Crimson_Text } from "next/font/google"
+import "@fontsource-variable/geist"
+import "@fontsource/crimson-text/latin-400.css"
+import "@fontsource/crimson-text/latin-600.css"
+import "@fontsource/crimson-text/latin-700.css"
+import { isDemoMode } from "@/lib/storefront-config"
 import ModalProvider from "@/providers/modal-provider"
 import { ThemeProvider } from "@/providers/theme-provider"
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-})
-
-const crimsonText = Crimson_Text({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-crimson",
-})
 
 export const metadata: Metadata = {
   title: "Projeto Classificado",
@@ -32,10 +25,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${geist.variable} ${crimsonText.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <ModalProvider />
-          <Navbar />
+          <Navbar demo={isDemoMode()} />
           {children}
           <Footer />
         </ThemeProvider>

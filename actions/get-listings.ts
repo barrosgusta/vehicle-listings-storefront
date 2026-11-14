@@ -1,36 +1,15 @@
-"use server"
-
-import axios from "axios"
+import { requestLiveApi } from "@/lib/live-api"
 import type { CarAd } from "@/types"
-import { fakeListings } from "@/lib/fake-listings"
+import { getDemoListingPage } from "@/lib/demo-listings"
+import { listingQuery, type ListingFilters } from "@/lib/search-params"
+import { isDemoMode } from "@/lib/storefront-config"
 
-const API_URL = process.env.API_URL
+export default async function getListings(filters: ListingFilters) {
+  if (isDemoMode()) return getDemoListingPage(filters)
 
-interface ListingFilters {
-  brand?: string
-  state?: string
-  city?: string
-  page?: number
-  per_page?: number
-}
+  const data = await requestLiveApi<CarAd[]>("get", `/anuncios?${listingQuery(filters)}`)
+  if (!Array.isArray(data)) throw new Error("Invalid listings response.")
 
-export default async function getListings(filters?: ListingFilters): Promise<CarAd[]> {
-  try {
-    const params = new URLSearchParams()
-    if (filters?.brand) params.set("brand", filters.brand)
-    if (filters?.state) params.set("state", filters.state)
-    if (filters?.city) params.set("city", filters.city)
-    if (filters?.page) params.set("page", filters.page.toString())
-    if (filters?.per_page) params.set("per_page", filters.per_page.toString())
-
-    const query = params.toString()
-    const url = `${API_URL}/anuncios${query ? `?${query}` : ""}`
-
-    const { data } = await axios.get<CarAd[]>(url)
-    // TODO: Remove fake listings after testing
-    return [...data, ...fakeListings]
-  } catch (error) {
-    console.error("[GET_LISTINGS]", error)
-    return [...fakeListings]
-  }
+  // The API returns an array with no total. A full page may have a successor.
+  return { items: data, hasNextPage: data.length === filters.per_page }
 }

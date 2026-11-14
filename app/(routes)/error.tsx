@@ -5,10 +5,10 @@ import Container from "@/components/ui/container"
 
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   useEffect(() => {
     console.error("[ROUTE_ERROR]", error)
@@ -16,13 +16,13 @@ export default function Error({
 
   return (
     <Container>
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4 text-center">
-        <h2 className="text-2xl font-bold">Algo deu errado</h2>
+      <div role="alert" className="flex flex-col items-center justify-center min-h-[50vh] gap-4 text-center">
+        <h2 className="text-2xl font-bold">Erro ao carregar o showroom</h2>
         <p className="text-muted-foreground max-w-md">
-          Ocorreu um erro inesperado. Por favor, tente novamente.
+          Não foi possível carregar os anúncios ou os filtros. Tente novamente.
         </p>
         <button
-          onClick={reset}
+          onClick={retry}
           className="mt-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
         >
           Tentar novamente
