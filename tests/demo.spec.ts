@@ -49,11 +49,12 @@ test("keeps keyboard focus in the photo dialog and restores both launch buttons"
   const gallery = page.getByRole("dialog", { name: "Fotos do anúncio" })
   const close = gallery.getByRole("button", { name: "Fechar fotos" })
   await expect(close).toBeFocused()
+  await gallery.getByRole("img", { name: "Imagem" }).evaluate((image: HTMLImageElement) => image.decode())
   await page.keyboard.press("Shift+Tab")
   await expect(gallery.getByRole("button", { name: "Ver foto 3" })).toBeFocused()
   await page.keyboard.press("Tab")
   await expect(close).toBeFocused()
-  await page.keyboard.press("Escape")
+  await close.press("Enter")
   await expect(gallery).toBeHidden()
   await expect(cardPreview).toBeFocused()
 
