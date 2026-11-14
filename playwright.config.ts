@@ -14,6 +14,16 @@ export default defineConfig({
   },
   projects: [
     { name: "demo", testMatch: "demo.spec.ts", use: { baseURL: demoUrl } },
+    {
+      name: "demo-webkit",
+      testMatch: "demo.spec.ts",
+      use: { ...devices["Desktop Safari"], baseURL: demoUrl },
+    },
+    {
+      name: "touch-webkit",
+      testMatch: "touch.spec.ts",
+      use: { ...devices["iPhone 15"], baseURL: demoUrl },
+    },
     { name: "live", testMatch: "live.spec.ts", use: { baseURL: liveUrl } },
   ],
   webServer: [
@@ -21,7 +31,7 @@ export default defineConfig({
     {
       command: "npm run start -- --hostname 127.0.0.1 --port 3100",
       url: `${demoUrl}/suporte`,
-      env: { STOREFRONT_MODE: "demo", API_URL: `${mockApiUrl}/demo-api` },
+      env: { STOREFRONT_MODE: "", VERCEL_ENV: "preview", API_URL: `${mockApiUrl}/demo-api` },
     },
     {
       command: "npm run start -- --hostname 127.0.0.1 --port 3101",

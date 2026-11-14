@@ -38,7 +38,7 @@ export default function ImageCarousel({ data, className }: ImageCarouselProps) {
 
   const onPreview: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation()
-    previewModal.onOpen(data)
+    previewModal.onOpen(data, e.currentTarget)
   }
 
   const handleNextImage = () => setCurrImage(activeIndex === lastIndex ? 0 : activeIndex + 1)

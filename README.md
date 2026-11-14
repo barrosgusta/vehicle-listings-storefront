@@ -22,7 +22,7 @@ Open [localhost:3000](http://localhost:3000). The example environment starts the
 
 | Variable | Purpose |
 | --- | --- |
-| `STOREFRONT_MODE` | Use `demo` for the bundled catalog or `live` for the existing listings API. If omitted, the storefront selects live when `API_URL` is present and demo otherwise. |
+| `STOREFRONT_MODE` | Use `demo` for the bundled catalog or `live` for the existing listings API. If omitted, Vercel Preview uses demo. Other environments use live when `API_URL` is present and demo otherwise. Set `live` explicitly for a preview connected to a staging API. |
 | `API_URL` | Live API base URL, such as `https://api.example.com`. Include the path prefix if the API has one. Server-side only. |
 | `NEXT_PUBLIC_ADMIN_URL` | Optional live-mode destination for **Anunciar**, such as `https://admin.example.com`. Set it before building for production. |
 
@@ -41,8 +41,8 @@ Live mode keeps the existing `/anuncios` collection, detail, filter, and access 
 npm run lint
 npm run typecheck
 npm run build
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-The browser tests start the production build on local ports 3100 and 3101 and a synthetic API on 3102. They exercise the demo showroom, gallery, combined filters, pagination boundaries, missing listings, empty results, and the mobile layout. The live-mode tests use the stub to verify request paths and parameters, API-only results, loading, and recovery from upstream errors. GitHub Actions runs the same checks on Linux with `npx playwright install --with-deps chromium`.
+The browser tests start the production build on local ports 3100 and 3101 and a synthetic API on 3102. They exercise the demo showroom, gallery, combined filters, pagination boundaries, missing listings, empty results, keyboard focus, and the mobile layout in Chromium and WebKit. A touch test in mobile WebKit exercises swipe navigation and drag-to-close. The live-mode tests use the stub to verify request paths and parameters, API-only results, loading, and recovery from upstream errors. GitHub Actions runs the same checks on Linux with `npx playwright install --with-deps chromium webkit`.

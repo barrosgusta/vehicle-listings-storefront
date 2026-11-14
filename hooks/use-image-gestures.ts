@@ -46,6 +46,12 @@ export default function useImageGestures({
     setShowControls((v) => !v)
   }, [])
 
+  const markGesture = useCallback(() => {
+    didGesture.current = true
+    lastTap.current = 0
+    if (tapTimeout.current) clearTimeout(tapTimeout.current)
+  }, [])
+
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     didGesture.current = false
 
@@ -103,7 +109,7 @@ export default function useImageGestures({
   const onTouchMove = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 2 && pinchStartDist.current !== null) {
       e.preventDefault()
-      didGesture.current = true
+      markGesture()
       const dx = e.touches[0].clientX - e.touches[1].clientX
       const dy = e.touches[0].clientY - e.touches[1].clientY
       const dist = Math.hypot(dx, dy)
@@ -112,7 +118,7 @@ export default function useImageGestures({
       if (newScale <= 1) setTranslate({ x: 0, y: 0 })
     } else if (e.touches.length === 1 && scale > 1 && panStart.current) {
       e.preventDefault()
-      didGesture.current = true
+      markGesture()
       const dx = e.touches[0].clientX - panStart.current.x
       const dy = e.touches[0].clientY - panStart.current.y
       setTranslate({
@@ -132,19 +138,19 @@ export default function useImageGestures({
       } else if (!isDragging && absDx > 12 && absDx > absDy * 1.3) {
         // Commit to horizontal drag
         e.preventDefault()
-        didGesture.current = true
+        markGesture()
         setIsDraggingHorizontal(true)
         setDragX(dx)
       } else if (absDy > 15 && absDy > absDx * 1.2 && dy > 0) {
         // Commit to vertical drag (close gesture)
-        didGesture.current = true
+        markGesture()
         setIsDragging(true)
         setDragY(dy)
       } else if (isDragging) {
         setDragY(dy)
       }
     }
-  }, [scale, isDragging, isDraggingHorizontal])
+  }, [scale, isDragging, isDraggingHorizontal, markGesture])
 
   const onTouchEnd = useCallback((e: React.TouchEvent) => {
     if (e.touches.length < 2) {
@@ -163,7 +169,7 @@ export default function useImageGestures({
 
     // Horizontal drag: navigate or snap back
     if (isDraggingHorizontal && e.touches.length === 0) {
-      didGesture.current = true
+      markGesture()
       if (Math.abs(dragX) > 80) {
         resetZoom()
         if (dragX < 0) onNext()
@@ -197,7 +203,7 @@ export default function useImageGestures({
       const absDy = Math.abs(dy)
 
       if (absDx > 50 && dt < 350 && absDx > absDy * 1.5) {
-        didGesture.current = true
+        markGesture()
         resetZoom()
         if (dx < 0) onNext()
         else onPrev()
@@ -211,7 +217,7 @@ export default function useImageGestures({
     if (scale < 1.1 && scale >= 0.7 && e.touches.length === 0) {
       resetZoom()
     }
-  }, [scale, onNext, onPrev, resetZoom, isDragging, dragY, isDraggingHorizontal, dragX, onClose])
+  }, [scale, onNext, onPrev, resetZoom, isDragging, dragY, isDraggingHorizontal, dragX, onClose, markGesture])
 
   const dragProgress = Math.min(dragY / 300, 1)
 

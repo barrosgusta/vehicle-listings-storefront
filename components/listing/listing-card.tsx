@@ -37,7 +37,7 @@ export default function ListingCard({ data, index = 0 }: ListingCardProps) {
 
   const onPreview: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation()
-    previewModal.onOpen(data)
+    previewModal.onOpen(data, e.currentTarget)
   }
 
   const isRecentListing = (date: Date): boolean => {

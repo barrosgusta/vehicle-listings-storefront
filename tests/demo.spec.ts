@@ -41,6 +41,31 @@ test("opens a listing, displays local photos and resets the preview when reopene
   expect(apiCalls.filter((call) => call.includes("/demo-api/"))).toEqual([])
 })
 
+test("keeps keyboard focus in the photo dialog and restores both launch buttons", async ({ page }) => {
+  await page.goto("/")
+  const cardPreview = page.getByRole("button", { name: "Ampliar fotos de BMW 330i E46" })
+  await cardPreview.press("Enter")
+
+  const gallery = page.getByRole("dialog", { name: "Fotos do anúncio" })
+  const close = gallery.getByRole("button", { name: "Fechar fotos" })
+  await expect(close).toBeFocused()
+  await page.keyboard.press("Shift+Tab")
+  await expect(gallery.getByRole("button", { name: "Ver foto 3" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(close).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(gallery).toBeHidden()
+  await expect(cardPreview).toBeFocused()
+
+  await page.getByRole("link", { name: "BMW 330i E46" }).click()
+  const detailPreview = page.getByRole("button", { name: "Ampliar fotos do anúncio" })
+  await detailPreview.press("Enter")
+  await expect(close).toBeFocused()
+  await close.click()
+  await expect(gallery).toBeHidden()
+  await expect(detailPreview).toBeFocused()
+})
+
 test("combines brand, state and city filters and clears dependent filters", async ({ page }) => {
   await page.goto("/")
   await selectOption(page, "Marca", "BMW")

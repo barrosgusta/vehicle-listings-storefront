@@ -2,7 +2,7 @@ import "server-only"
 
 export function isDemoMode(): boolean {
   const mode = process.env.STOREFRONT_MODE
-  return mode === "demo" || (!mode && !process.env.API_URL)
+  return mode === "demo" || (!mode && (process.env.VERCEL_ENV === "preview" || !process.env.API_URL))
 }
 
 export function getLiveApiUrl(): string {
