@@ -1,6 +1,7 @@
 """Exercise the showroom gallery with Apple's native Safari WebDriver."""
 
 from selenium import webdriver
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as until
@@ -30,5 +31,8 @@ with webdriver.Safari() as safari:
     print("Safari", safari.capabilities["browserVersion"], flush=True)
     safari.get("http://127.0.0.1:3100/")
     verify_gallery(safari, "Ampliar fotos de BMW 330i E46")
-    safari.find_element(By.CSS_SELECTOR, 'a[href="/anuncio/demo-bmw-330i"]').click()
+    listing = safari.find_element(By.CSS_SELECTOR, 'a[href="/anuncio/demo-bmw-330i"]')
+    safari.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", listing)
+    ActionChains(safari).move_to_element(listing).click().perform()
+    WebDriverWait(safari, 15).until(until.url_contains("/anuncio/demo-bmw-330i"))
     verify_gallery(safari, "Ampliar fotos do anúncio")
