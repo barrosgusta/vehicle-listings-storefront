@@ -1,0 +1,32 @@
+"""Exercise the showroom gallery with Apple's native Safari WebDriver."""
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as until
+from selenium.webdriver.support.ui import WebDriverWait
+
+
+def verify_gallery(driver, label):
+    wait = WebDriverWait(driver, 20)
+    trigger = wait.until(until.element_to_be_clickable(
+        (By.CSS_SELECTOR, f'button[aria-label="{label}"]')
+    ))
+    trigger.send_keys(Keys.ENTER)
+    dialog = (By.CSS_SELECTOR, '[role="dialog"]')
+    wait.until(until.text_to_be_present_in_element(dialog, "1 / 3"))
+    close = driver.find_element(By.CSS_SELECTOR, 'button[aria-label="Fechar fotos"]')
+    wait.until(lambda browser: browser.switch_to.active_element == close)
+    close.send_keys(Keys.ARROW_RIGHT)
+    wait.until(until.text_to_be_present_in_element(dialog, "2 / 3"))
+    close.send_keys(Keys.ESCAPE)
+    wait.until(until.invisibility_of_element_located(dialog))
+    wait.until(lambda browser: browser.switch_to.active_element == trigger)
+
+
+with webdriver.Safari() as safari:
+    print("Safari", safari.capabilities["browserVersion"], flush=True)
+    safari.get("http://127.0.0.1:3100/")
+    verify_gallery(safari, "Ampliar fotos de BMW 330i E46")
+    safari.find_element(By.CSS_SELECTOR, 'a[href="/anuncio/demo-bmw-330i"]').click()
+    verify_gallery(safari, "Ampliar fotos do anúncio")

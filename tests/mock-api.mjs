@@ -11,7 +11,7 @@ const ad = {
   year: { id: "2001", name: "2001" },
   state,
   city,
-  seller: { firstName: "Vendedor", lastName: "de teste", phone: "" },
+  seller: { firstName: "Vendedor", lastName: "de teste", phone: "00900000000" },
   kms: 50000,
   price: 70000,
   fuelType: { id: 1, name: "Gasolina" },
@@ -43,15 +43,18 @@ createServer(async (req, res) => {
 
   switch (url.pathname) {
     case "/anuncios":
-      if (url.searchParams.get("brand") === "500" && failOnce) {
+      if (url.searchParams.get("brand") === "Falha temporária" && failOnce) {
         failOnce = false
         await setTimeout(900)
         return send(503, {})
       }
-      if (url.searchParams.get("brand") === "999") return send(200, [])
+      for (const [key, option] of Object.entries({ brand, state, city })) {
+        const value = url.searchParams.get(key)
+        if (value && value !== option.name && value !== "Falha temporária") return send(200, [])
+      }
       return send(200, [ad])
     case "/anuncios/filters/brands":
-      return send(200, [brand])
+      return send(200, [brand, { id: 500, name: "Falha temporária" }])
     case "/anuncios/filters/states":
       return send(200, [state])
     case "/anuncios/filters/cities":

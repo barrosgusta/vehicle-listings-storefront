@@ -10,9 +10,13 @@ test("keeps the live query, detail and access contract and displays only API rec
   await listing.click()
   await expect(page.getByRole("heading", { name: "Marca da API Modelo de teste" })).toBeVisible()
 
+  await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Synthetic contact" }))
+  await page.getByRole("button", { name: "Conversar com o vendedor" }).click()
+  await expect(page).toHaveURL("https://wa.me/5500900000000")
+
   const response = await request.get("http://127.0.0.1:3102/requests")
   expect(await response.json()).toEqual(expect.arrayContaining([
-    "GET /anuncios?page=2&per_page=3&brand=101&state=202&city=303",
+    "GET /anuncios?page=2&per_page=3&brand=Marca+da+API&state=Estado+da+API&city=Cidade+da+API",
     "GET /anuncios/filters/brands",
     "GET /anuncios/filters/states",
     "GET /anuncios/filters/cities?stateId=202",

@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { requestLiveApi } from "@/lib/live-api"
 import type { FilterOption } from "@/types"
 import { demoListings } from "@/lib/demo-listings"
@@ -15,7 +16,7 @@ async function fetchOptions(path: string): Promise<FilterOption[]> {
   return data
 }
 
-export async function getFilterOptions(stateId?: string) {
+export const getFilterOptions = cache(async (stateId?: string) => {
   if (isDemoMode()) {
     return {
       brands: uniqueOptions(demoListings.flatMap(({ brand }) => brand ? [brand] : [])),
@@ -32,4 +33,4 @@ export async function getFilterOptions(stateId?: string) {
     stateId && /^\d+$/.test(stateId) ? fetchOptions(`cities?stateId=${stateId}`) : [],
   ])
   return { brands, states, cities }
-}
+})

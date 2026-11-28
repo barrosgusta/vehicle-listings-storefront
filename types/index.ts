@@ -16,11 +16,10 @@ export type CarAd = {
   customBrand?: string | null
   customModel?: string | null
   customYear?: string | null
-  brand: FilterOption | null
-  model: FilterOption | null
-  yearId?: string | null
-  year: { id: string; name: string } | null
-  price: number
+  brand: (FilterOption & { fipeId?: string }) | null
+  model: (FilterOption & { fipeId?: string }) | null
+  year: { id: string | number; name: string; fipeId?: string } | null
+  price: string | number
   kms: number
   inductionType: FilterOption
   fuelType: FilterOption

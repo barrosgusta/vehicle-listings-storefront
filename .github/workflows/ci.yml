@@ -25,3 +25,29 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+
+  safari:
+    name: Native Safari gallery
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      STOREFRONT_MODE: demo
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Test the gallery in Safari
+        run: |
+          sudo safaridriver --enable
+          python3 -m venv "$RUNNER_TEMP/safari-venv"
+          "$RUNNER_TEMP/safari-venv/bin/pip" install 'selenium>=4.26,<5'
+          npm start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/storefront.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3100/ -o /dev/null
+          "$RUNNER_TEMP/safari-venv/bin/python" tests/safari.py
