@@ -8,7 +8,7 @@ const ad = {
   id: "live-example",
   brand,
   model: { id: 1, name: "Modelo de teste" },
-  year: { id: "2001", name: "2001" },
+  year: { id: 2001, name: "2001" },
   state,
   city,
   seller: { firstName: "Vendedor", lastName: "de teste", phone: "00900000000" },

@@ -28,13 +28,8 @@ const slideVariants = {
 export default function PreviewModal() {
   const { isOpen, onClose, data: ad, trigger } = usePreviewModal()
 
-  return (
-    <AnimatePresence>
-      {isOpen && ad && ad.images.length > 0 && (
-        <PreviewGallery key={ad.id} ad={ad} onClose={onClose} trigger={trigger} />
-      )}
-    </AnimatePresence>
-  )
+  if (!isOpen || !ad?.images.length) return null
+  return <PreviewGallery key={ad.id} ad={ad} onClose={onClose} trigger={trigger} />
 }
 
 type PreviewGalleryProps = {
@@ -109,7 +104,6 @@ function PreviewGallery({ ad, onClose, trigger }: PreviewGalleryProps) {
             className="fixed inset-0 z-[60] flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <Dialog.Title className="sr-only">Fotos do anúncio</Dialog.Title>
@@ -156,7 +150,6 @@ function PreviewGallery({ ad, onClose, trigger }: PreviewGalleryProps) {
               style={gestures.containerStyle}
               initial={{ scale: 0.96 }}
               animate={{ scale: 1 }}
-              exit={{ scale: 0.96 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onTouchStart={gestures.handlers.onTouchStart}
               onTouchMove={gestures.handlers.onTouchMove}

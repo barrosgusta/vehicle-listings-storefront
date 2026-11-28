@@ -9,9 +9,11 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 def verify_gallery(driver, label):
     wait = WebDriverWait(driver, 20)
-    trigger = wait.until(until.element_to_be_clickable(
+    trigger = wait.until(until.presence_of_element_located(
         (By.CSS_SELECTOR, f'button[aria-label="{label}"]')
     ))
+    driver.execute_script("arguments[0].focus()", trigger)
+    wait.until(lambda browser: browser.switch_to.active_element == trigger)
     trigger.send_keys(Keys.ENTER)
     dialog = (By.CSS_SELECTOR, '[role="dialog"]')
     wait.until(until.text_to_be_present_in_element(dialog, "1 / 3"))

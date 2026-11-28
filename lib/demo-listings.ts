@@ -36,7 +36,7 @@ function demoListing({ year, photos, ...listing }: DemoListing): CarAd {
   return {
     ...shared,
     ...listing,
-    year: { id: year, name: year },
+    year: { id: Number(year), name: year },
     images: photos.map((name) => ({ id: name, url: `/demo/${name}.webp` })),
   }
 }

@@ -23,9 +23,7 @@ export default async function AdPage({ params }: AdPageProps) {
 
   const [, fipePrice] = await Promise.all([
     registerAccess(adId),
-    ad.brand?.fipeId && ad.model?.fipeId && ad.year?.fipeId
-      ? getFipePrice(ad.brand.fipeId, ad.model.fipeId, ad.year.fipeId)
-      : null,
+    getFipePrice(ad),
   ])
 
   return (

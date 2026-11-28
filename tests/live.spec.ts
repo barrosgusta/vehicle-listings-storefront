@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test"
 
+import { fipeQuoteUrl } from "../lib/fipe"
+
+test("uses FIPE codes independently of the admin database IDs", () => {
+  const brand = { id: 101, name: "VW", fipeId: "59" }
+  const model = { id: 404, name: "Amarok", fipeId: "5940" }
+  const year = { id: 505, name: "2014 Diesel", fipeId: "2014-3" }
+  expect(fipeQuoteUrl({ brand, model, year })).toBe(
+    "https://parallelum.com.br/fipe/api/v1/carros/marcas/59/modelos/5940/anos/2014-3"
+  )
+  expect(fipeQuoteUrl({ brand, model, year: { id: 505, name: "2014" } })).toBeNull()
+})
+
 test("keeps the live query, detail and access contract and displays only API records", async ({ page, request }) => {
   await page.goto("/?brand=101&state=202&city=303&page=2&per_page=3")
   const listing = page.getByRole("link", { name: "Marca da API Modelo de teste" })

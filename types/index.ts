@@ -3,6 +3,8 @@ export type FilterOption = {
   name: string
 }
 
+type VehicleOption = FilterOption & { fipeId?: string }
+
 // Fields the storefront reads from the API's listing response.
 export type CarAd = {
   id: string
@@ -16,9 +18,9 @@ export type CarAd = {
   customBrand?: string | null
   customModel?: string | null
   customYear?: string | null
-  brand: (FilterOption & { fipeId?: string }) | null
-  model: (FilterOption & { fipeId?: string }) | null
-  year: { id: string | number; name: string; fipeId?: string } | null
+  brand: VehicleOption | null
+  model: VehicleOption | null
+  year: VehicleOption | null
   price: string | number
   kms: number
   inductionType: FilterOption
