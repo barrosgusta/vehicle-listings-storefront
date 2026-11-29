@@ -2,6 +2,8 @@
 
 A Brazilian Portuguese showroom for enthusiast cars. Browse by make and location, open a listing’s photo gallery, and read its specifications and story. Built with Next.js App Router, TypeScript, Tailwind CSS, Radix UI, and Motion.
 
+[Open the demo showroom](https://projeto-classificado-store-git-cod-03aa9b-barrosgustas-projects.vercel.app) to browse six fictional listings without an account. The [BMW 330i E46](https://projeto-classificado-store-git-cod-03aa9b-barrosgustas-projects.vercel.app/anuncio/demo-bmw-330i) has a three-photo gallery with keyboard and touch navigation.
+
 ![Demo showroom showing make and location filters and two car listings](docs/screenshots/showroom.webp)
 
 [View the BMW 330i E46 detail screenshot](docs/screenshots/listing.webp)

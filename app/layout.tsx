@@ -29,7 +29,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <ModalProvider />
           <Navbar demo={isDemoMode()} />
-          {children}
+          <main id="conteudo" tabIndex={-1} className="scroll-mt-16">{children}</main>
           <Footer />
         </ThemeProvider>
       </body>

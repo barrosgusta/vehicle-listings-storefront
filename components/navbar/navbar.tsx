@@ -19,6 +19,20 @@ export default function Navbar({ className, demo }: NavbarProps) {
       transition={{ duration: 0.4, ease: "easeOut" }}
       className={cn(className, "sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/20 supports-[backdrop-filter]:bg-background/40")}
     >
+      <a
+        href="#conteudo"
+        onClick={(event) => {
+          const main = document.getElementById("conteudo")
+          if (main) {
+            event.preventDefault()
+            main.focus()
+            main.scrollIntoView({ block: "start" })
+          }
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded-md focus:bg-background focus:px-4 focus:py-2"
+      >
+        Pular para o conteúdo
+      </a>
       <Container>
         <div className="relative px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-start">
           <motion.div

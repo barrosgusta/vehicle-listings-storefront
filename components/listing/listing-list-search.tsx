@@ -40,14 +40,14 @@ export default function ListingListSearch({ title, filters, brands, states, citi
       className="flex flex-col gap-4"
     >
       <div className="flex items-center justify-between">
-        <motion.h3
+        <motion.h2
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.4, delay: 0.1 }}
           className="font-semibold text-2xl tracking-tight text-muted-foreground"
         >
           {title}
-        </motion.h3>
+        </motion.h2>
         <AnimatePresence>
           {hasActiveFilters && (
             <motion.div

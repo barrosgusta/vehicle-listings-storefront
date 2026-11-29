@@ -140,3 +140,18 @@ test("keeps the showroom and gallery within the mobile viewport", async ({ page 
   await nextPhoto.click()
   await expect(page.getByRole("img", { name: "Foto 2 do veículo" })).toBeInViewport()
 })
+
+test("supports keyboard entry, theme choice and return navigation from support", async ({ page }) => {
+  await page.goto("/")
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: "Pular para o conteúdo" })).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("main")).toBeFocused()
+  await page.getByRole("button", { name: "Alterar tema" }).click()
+  await page.getByRole("menuitem", { name: "Claro" }).click()
+  await expect(page.locator("html")).toHaveClass(/light/)
+  await page.getByRole("contentinfo").getByRole("link", { name: "Suporte" }).click()
+  await expect(page.getByRole("heading", { name: "Suporte" })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole("heading", { name: "Showroom", level: 2 })).toBeVisible()
+})
