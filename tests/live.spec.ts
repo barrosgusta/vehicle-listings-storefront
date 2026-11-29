@@ -49,6 +49,28 @@ test("shows live API empty results without demo fallback", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Anúncio não encontrado" })).toBeVisible()
 })
 
+test("keeps unpublished listings and private seller fields out of the public payload", async ({ request }) => {
+  const catalog = await request.get("/")
+  expect(catalog.ok()).toBe(true)
+  const catalogHtml = await catalog.text()
+  expect(catalogHtml).toContain("live-example")
+  expect(catalogHtml).not.toMatch(/hidden-(pending|rejected|archived)|00900000000|private-seller/)
+
+  const detail = await request.get("/anuncio/live-example")
+  expect(detail.ok()).toBe(true)
+  const detailHtml = await detail.text()
+  expect(detailHtml).toContain("Vendedor de teste")
+  expect(detailHtml).toContain("00900000000")
+  expect(detailHtml).not.toMatch(/private-seller|private-customer-id|subscriptionId|isAdmin/)
+})
+
+test("shows not found for an unpublished listing received from a legacy API", async ({ page }) => {
+  for (const status of ["pending", "rejected", "archived"]) {
+    await page.goto(`/anuncio/hidden-${status}`)
+    await expect(page.getByRole("heading", { name: "Anúncio não encontrado" })).toBeVisible()
+  }
+})
+
 test("shows loading and a recoverable error when the showroom API fails", async ({ page }) => {
   await page.goto("/?brand=500", { waitUntil: "commit" })
   await expect(page.getByRole("status", { name: "Carregando anúncios" })).toBeVisible()
