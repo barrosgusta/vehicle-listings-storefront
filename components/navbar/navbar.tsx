@@ -48,7 +48,7 @@ export default function Navbar({ className, demo }: NavbarProps) {
                   <circle cx="16.5" cy="17" r="1.5" />
                 </svg>
               </div>
-              <p className="font-semibold text-sm tracking-tight text-foreground leading-tight">Projeto Classificado</p>
+              <p className="font-semibold text-sm tracking-tight text-foreground leading-tight">Vitrine Auto</p>
             </Link>
           </motion.div>
           <NavbarActions demo={demo} frontEndUrl={process.env.NEXT_PUBLIC_ADMIN_URL} />

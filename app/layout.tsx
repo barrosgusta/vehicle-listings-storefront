@@ -12,7 +12,7 @@ import ModalProvider from "@/providers/modal-provider"
 import { ThemeProvider } from "@/providers/theme-provider"
 
 export const metadata: Metadata = {
-  title: "Projeto Classificado",
+  title: "Vitrine Auto",
   description: "Uma exposição online para entusiastas de carros.",
 }
 
