@@ -15,8 +15,11 @@ test("opens a listing, displays local photos and resets the preview when reopene
   await expect(page.getByText("Modo demo")).toBeVisible()
   const listing = page.getByRole("link", { name: "BMW 330i E46" })
   await expect(listing).toBeVisible()
-  await expect.poll(() => page.locator('img[src*="bmw-330i-front"]').first()
-    .evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await listing.scrollIntoViewIfNeeded()
+  const cover = page.locator('img[srcset*="bmw-330i-front"]')
+  await expect(cover).toBeVisible()
+  await cover.evaluate((image: HTMLImageElement) => image.decode())
+  expect(await cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
 
   const preview = page.getByRole("button", { name: "Ampliar fotos de BMW 330i E46" })
   await preview.focus()

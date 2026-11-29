@@ -21,6 +21,7 @@ export default function Navbar({ className, demo }: NavbarProps) {
     >
       <a
         href="#conteudo"
+        tabIndex={0}
         onClick={(event) => {
           const main = document.getElementById("conteudo")
           if (main) {
