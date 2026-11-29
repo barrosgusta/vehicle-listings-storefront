@@ -35,7 +35,7 @@ Live mode keeps the existing `/anuncios` collection, detail, filter, and access 
 1. Open the showroom. Four cars appear on the first page. Click **Próxima** for the final two, then **Anterior** to return.
 2. Open **BMW 330i E46** to see the photo gallery, price, specifications, and description. Use the expand button to view all three photos.
 3. In the showroom, select **BMW** under **Marca**, **São Paulo** under **Estado**, and **Campinas** under **Cidade**. The **BMW 328i Coupé E36** is the only match.
-4. Switch **Estado** to **Paraná** to clear the selected city and see the empty state. **Limpar Filtros** restores the showroom. You can also open [an unknown brand](http://localhost:3000/?brand=999999999) directly.
+4. Switch **Estado** to **Paraná** to clear the selected city and see the empty state. **Limpar Filtros** restores the showroom. You can also open [an unknown brand](https://projeto-classificado-store-git-cod-03aa9b-barrosgustas-projects.vercel.app/?brand=999999999) directly.
 
 ## Verify
 
