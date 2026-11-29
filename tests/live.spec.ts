@@ -49,6 +49,51 @@ test("shows live API empty results without demo fallback", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Anúncio não encontrado" })).toBeVisible()
 })
 
+test("keeps a new brand when the state changes before the first navigation completes", async ({ page }) => {
+  const brandRequest = Promise.withResolvers<void>()
+  const releaseBrandRequest = Promise.withResolvers<void>()
+  await page.route(
+    (url) => url.pathname === "/" && url.searchParams.get("brand") === "101" && !url.searchParams.has("state"),
+    async (route) => {
+      brandRequest.resolve()
+      await releaseBrandRequest.promise
+      await route.continue()
+    }
+  )
+
+  await page.goto("/?brand=102&page=2&per_page=3")
+  const brand = page.getByRole("combobox", { name: "Marca" })
+  const state = page.getByRole("combobox", { name: "Estado" })
+  await expect(brand).toHaveText("Fiat")
+  try {
+    await brand.press("Enter")
+    await page.getByRole("option", { name: "Marca da API", exact: true }).click()
+    await brandRequest.promise
+
+    await state.press("Enter")
+    await page.getByRole("option", { name: "Estado da API", exact: true }).click()
+  } finally {
+    releaseBrandRequest.resolve()
+  }
+
+  await expect(page).toHaveURL((url) =>
+    url.searchParams.get("brand") === "101" &&
+    url.searchParams.get("state") === "202" &&
+    url.searchParams.get("page") === "1" &&
+    url.searchParams.get("per_page") === "3"
+  )
+  await expect(brand).toHaveText("Marca da API")
+  await expect(state).toHaveText("Estado da API")
+  await expect(page.getByRole("link", { name: "Marca da API Modelo de teste" })).toBeVisible()
+
+  await page.goBack()
+  await expect(brand).toHaveText("Fiat")
+  await expect(state).toHaveText("Selecionar Estado")
+  await page.goForward()
+  await expect(brand).toHaveText("Marca da API")
+  await expect(state).toHaveText("Estado da API")
+})
+
 test("keeps unpublished listings and private seller fields out of the public payload", async ({ request }) => {
   const catalog = await request.get("/")
   expect(catalog.ok()).toBe(true)

@@ -69,7 +69,7 @@ createServer(async (req, res) => {
       }
       return send(200, [ad, ...unpublished])
     case "/anuncios/filters/brands":
-      return send(200, [brand, { id: 500, name: "Falha temporária" }])
+      return send(200, [brand, { id: 102, name: "Fiat" }, { id: 500, name: "Falha temporária" }])
     case "/anuncios/filters/states":
       return send(200, [state])
     case "/anuncios/filters/cities":
