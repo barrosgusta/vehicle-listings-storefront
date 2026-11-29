@@ -33,7 +33,7 @@ export default async function AdPage({ params }: AdPageProps) {
       {hasPhotos && (
         <div className="absolute top-0 w-full">
           <div className="flex justify-center w-full">
-            <ImageCarousel data={ad} />
+            <ImageCarousel data={{ id: ad.id, images: ad.images }} />
           </div>
           <div
             className="hidden lg:block absolute bottom-0 left-0 right-0 pointer-events-none"

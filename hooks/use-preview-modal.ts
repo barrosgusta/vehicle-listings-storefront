@@ -1,11 +1,11 @@
 import { create } from "zustand"
-import type { CarAd } from "@/types"
+import type { ListingPhotos } from "@/types"
 
 interface PreviewModalStore {
   isOpen: boolean
-  data?: CarAd
+  data?: ListingPhotos
   trigger?: HTMLButtonElement
-  onOpen: (data: CarAd, trigger: HTMLButtonElement) => void
+  onOpen: (data: ListingPhotos, trigger: HTMLButtonElement) => void
   onClose: () => void
 }
 

@@ -1,9 +1,10 @@
 import { requestLiveApi } from "@/lib/live-api"
 import { getFilterOptions } from "./get-filter-options"
-import type { CarAd, FilterOption } from "@/types"
+import type { FilterOption } from "@/types"
 import { getDemoListingPage } from "@/lib/demo-listings"
 import { listingQuery, type ListingFilters } from "@/lib/search-params"
 import { isDemoMode } from "@/lib/storefront-config"
+import { isPublishedListing, listingSummary } from "@/lib/public-listings"
 
 function filterName(value: string | undefined, options: FilterOption[]) {
   if (!value || !/^\d+$/.test(value)) return value
@@ -11,7 +12,10 @@ function filterName(value: string | undefined, options: FilterOption[]) {
 }
 
 export default async function getListings(filters: ListingFilters) {
-  if (isDemoMode()) return getDemoListingPage(filters)
+  if (isDemoMode()) {
+    const { items, hasNextPage } = getDemoListingPage(filters)
+    return { items: items.map((item) => listingSummary.parse(item)), hasNextPage }
+  }
 
   const query = listingQuery(filters)
   if (filters.brand || filters.state || filters.city) {
@@ -26,9 +30,12 @@ export default async function getListings(filters: ListingFilters) {
       if (name) query.set(key, name)
     }
   }
-  const data = await requestLiveApi<CarAd[]>("get", `/anuncios?${query}`)
+  const data = await requestLiveApi<unknown>("get", `/anuncios?${query}`)
   if (!Array.isArray(data)) throw new Error("Invalid listings response.")
 
   // The API returns an array with no total. A full page may have a successor.
-  return { items: data, hasNextPage: data.length === filters.per_page }
+  return {
+    items: data.filter(isPublishedListing).map((item) => listingSummary.parse(item)),
+    hasNextPage: data.length === filters.per_page,
+  }
 }

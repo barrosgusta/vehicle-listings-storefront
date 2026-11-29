@@ -8,10 +8,10 @@ import { motion } from "motion/react"
 import type { MouseEventHandler } from "react"
 import IconButton from "./ui/icon-button"
 import usePreviewModal from "@/hooks/use-preview-modal"
-import type { CarAd } from "@/types"
+import type { ListingPhotos } from "@/types"
 
 type ImageCarouselProps = {
-  data: CarAd
+  data: ListingPhotos
   className?: string
 }
 

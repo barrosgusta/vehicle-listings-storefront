@@ -11,7 +11,16 @@ const ad = {
   year: { id: 2001, name: "2001" },
   state,
   city,
-  seller: { firstName: "Vendedor", lastName: "de teste", phone: "00900000000" },
+  seller: {
+    id: "private-seller-id",
+    firstName: "Vendedor",
+    lastName: "de teste",
+    phone: "00900000000",
+    email: "private-seller@example.test",
+    stripeCustomerId: "private-customer-id",
+    subscriptionId: 13579,
+    isAdmin: true,
+  },
   kms: 50000,
   price: 70000,
   fuelType: { id: 1, name: "Gasolina" },
@@ -22,6 +31,12 @@ const ad = {
   images: [],
   createdAt: "2026-01-15T12:00:00.000Z",
 }
+
+const unpublished = ["Pending", "Rejected", "Archived"].map((status) => ({
+  ...ad,
+  id: `hidden-${status.toLowerCase()}`,
+  [`is${status}`]: true,
+}))
 
 const requests = []
 let failOnce = true
@@ -52,7 +67,7 @@ createServer(async (req, res) => {
         const value = url.searchParams.get(key)
         if (value && value !== option.name && value !== "Falha temporária") return send(200, [])
       }
-      return send(200, [ad])
+      return send(200, [ad, ...unpublished])
     case "/anuncios/filters/brands":
       return send(200, [brand, { id: 500, name: "Falha temporária" }])
     case "/anuncios/filters/states":
@@ -61,6 +76,10 @@ createServer(async (req, res) => {
       return send(200, url.searchParams.get("stateId") === String(state.id) ? [city] : [])
     case "/anuncios/live-example":
       return send(200, ad)
+    case "/anuncios/hidden-pending":
+    case "/anuncios/hidden-rejected":
+    case "/anuncios/hidden-archived":
+      return send(200, unpublished.find((item) => url.pathname === `/anuncios/${item.id}`))
     case "/anuncios/unavailable":
       return send(503, {})
     default:

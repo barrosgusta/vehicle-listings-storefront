@@ -10,10 +10,10 @@ import Link from "next/link"
 import type { MouseEventHandler } from "react"
 import usePreviewModal from "@/hooks/use-preview-modal"
 import Gearshift from "../icons/gearshift"
-import type { CarAd } from "@/types"
+import type { ListingSummary } from "@/types"
 
 type ListingCardProps = {
-  data: CarAd
+  data: ListingSummary
   index?: number
 }
 
@@ -37,7 +37,7 @@ export default function ListingCard({ data, index = 0 }: ListingCardProps) {
 
   const onPreview: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation()
-    previewModal.onOpen(data, e.currentTarget)
+    previewModal.onOpen({ id: data.id, images: data.images }, e.currentTarget)
   }
 
   const isRecentListing = (date: Date): boolean => {

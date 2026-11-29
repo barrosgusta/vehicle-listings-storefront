@@ -1,7 +1,7 @@
 "use client"
 
 import usePreviewModal from "@/hooks/use-preview-modal"
-import type { CarAd } from "@/types"
+import type { ListingPhotos } from "@/types"
 import useImageGestures from "@/hooks/use-image-gestures"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
@@ -33,7 +33,7 @@ export default function PreviewModal() {
 }
 
 type PreviewGalleryProps = {
-  ad: CarAd
+  ad: ListingPhotos
   onClose: () => void
   trigger?: HTMLButtonElement
 }

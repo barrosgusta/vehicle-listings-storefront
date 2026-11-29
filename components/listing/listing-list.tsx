@@ -7,11 +7,11 @@ import { motion } from "motion/react"
 import ListingListSearch from "./listing-list-search"
 import ListingListCards from "./listing-list-cards"
 import { Button } from "../ui/button"
-import type { CarAd } from "@/types"
+import type { ListingSummary } from "@/types"
 
 type ListingListProps = {
   title: string
-  items: CarAd[]
+  items: ListingSummary[]
   hasNextPage: boolean
   filters: ListingFilters
   options: Awaited<ReturnType<typeof getFilterOptions>>

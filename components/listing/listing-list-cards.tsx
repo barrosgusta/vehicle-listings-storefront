@@ -1,8 +1,8 @@
 import NoResults from "../ui/no-results"
 import ListingCard from "./listing-card"
-import type { CarAd } from "@/types"
+import type { ListingSummary } from "@/types"
 
-export default function ListingListCards({ items }: { items: CarAd[] }) {
+export default function ListingListCards({ items }: { items: ListingSummary[] }) {
   return (
     <>
       {items.length === 0 && <NoResults />}
