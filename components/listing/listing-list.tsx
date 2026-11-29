@@ -1,6 +1,8 @@
 "use client"
 
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { listingQuery, type ListingFilters } from "@/lib/search-params"
+import type { getFilterOptions } from "@/actions/get-filter-options"
 import { motion } from "motion/react"
 import ListingListSearch from "./listing-list-search"
 import ListingListCards from "./listing-list-cards"
@@ -11,41 +13,23 @@ type ListingListProps = {
   title: string
   items: CarAd[]
   hasNextPage: boolean
-  hasPreviousPage: boolean
+  filters: ListingFilters
+  options: Awaited<ReturnType<typeof getFilterOptions>>
 }
 
 export default function ListingList({
   title,
   items,
   hasNextPage,
-  hasPreviousPage,
+  filters,
+  options,
 }: ListingListProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const { page } = filters
+  const hasPreviousPage = page > 1
 
-  const page = Number(searchParams.get("page") || 1)
-  const per_page = Number(searchParams.get("per_page") || 12)
-  const brand = searchParams.get("brand") ?? ""
-  const state = searchParams.get("state") ?? ""
-  const city = searchParams.get("city") ?? ""
-
-  // Build query string preserving all active filters
-  const buildQueryString = (newPage: number) => {
-    const params = new URLSearchParams()
-    params.set("page", newPage.toString())
-    params.set("per_page", per_page.toString())
-    if (brand) params.set("brand", brand)
-    if (state) params.set("state", state)
-    if (city) params.set("city", city)
-    return `?${params.toString()}`
-  }
-
-  const handleNextPageClick = () => {
-    router.push(buildQueryString(page + 1))
-  }
-
-  const handlePreviousPageClick = () => {
-    router.push(buildQueryString(page - 1))
+  function goToPage(page: number) {
+    router.push(`?${listingQuery({ ...filters, page })}`)
   }
 
   return (
@@ -55,7 +39,7 @@ export default function ListingList({
       transition={{ duration: 0.4 }}
       className="space-y-8"
     >
-      <ListingListSearch title={title} />
+      <ListingListSearch title={title} filters={filters} {...options} />
       <ListingListCards items={items} />
       {(hasNextPage || hasPreviousPage) && (
         <motion.div
@@ -67,7 +51,7 @@ export default function ListingList({
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button
               variant="outline"
-              onClick={handlePreviousPageClick}
+              onClick={() => goToPage(page - 1)}
               disabled={!hasPreviousPage}
               className="hover:bg-primary hover:text-primary-foreground disabled:opacity-30 rounded-lg transition-all"
             >
@@ -86,7 +70,7 @@ export default function ListingList({
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button
               variant="outline"
-              onClick={handleNextPageClick}
+              onClick={() => goToPage(page + 1)}
               disabled={!hasNextPage}
               className="hover:bg-primary hover:text-primary-foreground disabled:opacity-30 rounded-lg transition-all"
             >

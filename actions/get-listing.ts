@@ -1,21 +1,15 @@
-"use server"
-
-import axios from "axios"
+import { LiveApiError, requestLiveApi } from "@/lib/live-api"
 import type { CarAd } from "@/types"
-import { fakeListings } from "@/lib/fake-listings"
-
-const API_URL = process.env.API_URL
+import { demoListings } from "@/lib/demo-listings"
+import { isDemoMode } from "@/lib/storefront-config"
 
 export default async function getListing(id: string): Promise<CarAd | null> {
-  try {
-    // TODO: Remove fake listing lookup after testing
-    const fakeListing = fakeListings.find((l) => l.id === id)
-    if (fakeListing) return fakeListing
+  if (isDemoMode()) return demoListings.find((ad) => ad.id === id) ?? null
 
-    const { data } = await axios.get<CarAd>(`${API_URL}/anuncios/${id}`)
-    return data
+  try {
+    return await requestLiveApi<CarAd | null>("get", `/anuncios/${encodeURIComponent(id)}`)
   } catch (error) {
-    console.error("[GET_LISTING]", error)
-    return null
+    if (error instanceof LiveApiError && error.status === 404) return null
+    throw error
   }
 }

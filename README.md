@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Projeto Classificado
 
-## Getting Started
+A Brazilian Portuguese showroom for enthusiast cars. Browse by make and location, open a listing’s photo gallery, and read its specifications and story. Built with Next.js App Router, TypeScript, Tailwind CSS, Radix UI, and Motion.
 
-First, run the development server:
+[Open the demo showroom](https://projeto-classificado-store-git-cod-03aa9b-barrosgustas-projects.vercel.app) to browse six fictional listings without an account. The [BMW 330i E46](https://projeto-classificado-store-git-cod-03aa9b-barrosgustas-projects.vercel.app/anuncio/demo-bmw-330i) has a three-photo gallery with keyboard and touch navigation.
+
+![Demo showroom showing make and location filters and two car listings](docs/screenshots/showroom.webp)
+
+[View the BMW 330i E46 detail screenshot](docs/screenshots/listing.webp)
+
+## Run locally
+
+Use Node.js 24 and npm. From your checkout of the storefront, run:
 
 ```bash
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The example environment starts the showroom with six fictional listings, local generated car imagery, and bundled fonts. Demo mode runs independently of the admin repository, listings API, and FIPE service. Seller contact and access tracking are disabled in demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+| --- | --- |
+| `STOREFRONT_MODE` | Use `demo` for the bundled catalog or `live` for the existing listings API. If omitted, Vercel Preview uses demo. Other environments use live when `API_URL` is present and demo otherwise. Set `live` explicitly for a preview connected to a staging API. |
+| `API_URL` | Live API base URL, such as `https://api.example.com`. Include the path prefix if the API has one. Server-side only. |
+| `NEXT_PUBLIC_ADMIN_URL` | Optional live-mode destination for **Anunciar**, such as `https://admin.example.com`. Set it before building for production. |
 
-## Learn More
+Live mode keeps the existing `/anuncios` collection, detail, filter, and access endpoints. The collection accepts `brand`, `state`, `city`, `page`, and `per_page`. Showroom URLs keep option IDs. The storefront sends the corresponding names to the collection endpoint and a state ID to the city-options endpoint. It defaults to 12 records per page. The API returns an array without a total, so the storefront offers **Próxima** after a full page. FIPE pricing appears when the live listing includes FIPE brand, model, and year codes and the service responds.
 
-To learn more about Next.js, take a look at the following resources:
+## Try the demo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Open the showroom. Four cars appear on the first page. Click **Próxima** for the final two, then **Anterior** to return.
+2. Open **BMW 330i E46** to see the photo gallery, price, specifications, and description. Use the expand button to view all three photos.
+3. In the showroom, select **BMW** under **Marca**, **São Paulo** under **Estado**, and **Campinas** under **Cidade**. The **BMW 328i Coupé E36** is the only match.
+4. Switch **Estado** to **Paraná** to clear the selected city and see the empty state. **Limpar Filtros** restores the showroom. You can also open [an unknown brand](http://localhost:3000/?brand=999999999) directly.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verify
 
-## Deploy on Vercel
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npx playwright install chromium webkit
+npm run test:e2e
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The browser tests start the production build on local ports 3100 and 3101 and a synthetic API on 3102. They exercise the demo showroom, gallery, combined filters, pagination boundaries, missing listings, empty results, keyboard focus, and the mobile layout in Chromium and WebKit. A touch test in mobile WebKit exercises swipe navigation and drag-to-close. The live-mode tests use the stub to verify request paths and parameters, API-only results, loading, and recovery from upstream errors. GitHub Actions runs the same checks on Linux with `npx playwright install --with-deps chromium webkit`. Pull requests also exercise keyboard navigation and focus restoration in native Safari on macOS.

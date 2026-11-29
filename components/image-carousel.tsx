@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils"
 import { ArrowLeft, ArrowRight, Expand } from "lucide-react"
 import NextImage from "next/image"
-import { useState, useEffect } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { motion } from "motion/react"
 import type { MouseEventHandler } from "react"
 import IconButton from "./ui/icon-button"
@@ -15,45 +15,34 @@ type ImageCarouselProps = {
   className?: string
 }
 
+const wideScreen = "(min-width: 1025px)"
+
+function subscribeToWideScreen(onChange: () => void) {
+  const query = window.matchMedia(wideScreen)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
 export default function ImageCarousel({ data, className }: ImageCarouselProps) {
   const [currImage, setCurrImage] = useState(0)
-  const [windowWidth, setWindowWidth] = useState(0)
-
+  const wide = useSyncExternalStore(
+    subscribeToWideScreen,
+    () => window.matchMedia(wideScreen).matches,
+    () => false
+  )
   const previewModal = usePreviewModal()
-
-  useEffect(() => {
-    setWindowWidth(window.innerWidth)
-    const handleResize = () => setWindowWidth(window.innerWidth)
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
+  const showThree = data.images.length >= 3
+  const visibleCount = wide && showThree ? 3 : 1
+  const lastIndex = Math.max(0, data.images.length - visibleCount)
+  const activeIndex = Math.min(currImage, lastIndex)
 
   const onPreview: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation()
-    previewModal.onOpen(data)
+    previewModal.onOpen(data, e.currentTarget)
   }
 
-  let imageWidth = windowWidth
-  let translateStep = 100 / data.images.length
-  let visibleCount = 1
-
-  if (windowWidth > 1024 && data.images.length >= 3) {
-    imageWidth /= 3
-    translateStep = 100 / data.images.length
-    visibleCount = 3
-  }
-
-  const handleNextImage = () => {
-    setCurrImage((prev) =>
-      prev === data.images.length - visibleCount ? 0 : prev + 1
-    )
-  }
-
-  const handlePrevImage = () => {
-    setCurrImage((prev) =>
-      prev === 0 ? data.images.length - visibleCount : prev - 1
-    )
-  }
+  const handleNextImage = () => setCurrImage(activeIndex === lastIndex ? 0 : activeIndex + 1)
+  const handlePrevImage = () => setCurrImage(activeIndex === 0 ? lastIndex : activeIndex - 1)
 
   return (
     <div
@@ -67,60 +56,65 @@ export default function ImageCarousel({ data, className }: ImageCarouselProps) {
       )}
     >
       <div
-        className="inline-flex h-full"
+        className="flex h-full w-full"
         style={{
-          transform: `translateX(-${currImage * translateStep}%)`,
+          transform: `translateX(-${activeIndex * 100 / visibleCount}%)`,
           transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
-        {data.images.map((image) => (
+        {data.images.map((image, index) => (
           <div
             key={image.id}
-            className="relative h-[300px] md:h-[500px] lg:h-[600px] xl:h-[700px] shrink-0"
-            style={{ width: imageWidth }}
+            className={cn(
+              "relative h-[300px] md:h-[500px] lg:h-[600px] xl:h-[700px] shrink-0 basis-full",
+              showThree && "min-[1025px]:basis-1/3"
+            )}
           >
             <NextImage
               fill
               className="block object-center object-cover"
               src={image.url}
-              alt="image"
+              alt={`Foto ${index + 1} do veículo`}
+              sizes={showThree ? "(min-width: 1025px) 33vw, 100vw" : "100vw"}
               draggable={false}
             />
           </div>
         ))}
       </div>
 
-      <div
-        className={cn(
-          "group absolute inset-0 flex items-center justify-between h-80 md:h-[32rem]",
-          data.images.length === 1 && "hidden"
-        )}
-      >
-        <motion.button
-          onClick={handlePrevImage}
-          whileTap={{ scale: 0.9 }}
-          transition={{ duration: 0.15 }}
-          className="flex items-center justify-center h-10 w-10 ml-4 bg-black/30 backdrop-blur-sm rounded-xl hover:bg-black/50 transition-colors"
-        >
-          <ArrowLeft size={20} color="white" />
-        </motion.button>
+      {data.images.length > 0 && (
+        <div className="group absolute inset-0 flex items-center justify-between h-80 md:h-[32rem]">
+          <motion.button
+            onClick={handlePrevImage}
+            aria-label="Foto anterior"
+            disabled={lastIndex === 0}
+            whileTap={{ scale: 0.9 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center justify-center h-10 w-10 ml-4 bg-black/30 backdrop-blur-sm rounded-xl hover:bg-black/50 transition-colors disabled:invisible"
+          >
+            <ArrowLeft size={20} color="white" />
+          </motion.button>
 
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-          <IconButton
-            onClick={onPreview}
-            icon={<Expand size={20} className="text-foreground/70" />}
-          />
+          <div className="md:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+            <IconButton
+              onClick={onPreview}
+              label="Ampliar fotos do anúncio"
+              icon={<Expand size={20} className="text-foreground/70" />}
+            />
+          </div>
+
+          <motion.button
+            onClick={handleNextImage}
+            aria-label="Próxima foto"
+            disabled={lastIndex === 0}
+            whileTap={{ scale: 0.9 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center justify-center h-10 w-10 mr-4 bg-black/30 backdrop-blur-sm rounded-xl hover:bg-black/50 transition-colors disabled:invisible"
+          >
+            <ArrowRight size={20} color="white" />
+          </motion.button>
         </div>
-
-        <motion.button
-          onClick={handleNextImage}
-          whileTap={{ scale: 0.9 }}
-          transition={{ duration: 0.15 }}
-          className="flex items-center justify-center h-10 w-10 mr-4 bg-black/30 backdrop-blur-sm rounded-xl hover:bg-black/50 transition-colors"
-        >
-          <ArrowRight size={20} color="white" />
-        </motion.button>
-      </div>
+      )}
     </div>
   )
 }

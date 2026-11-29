@@ -1,7 +1,8 @@
 "use client"
 
-import { useRouter, useSearchParams } from "next/navigation"
-import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { listingQuery, type ListingFilters } from "@/lib/search-params"
+import type { FilterOption } from "@/types"
 import { motion, AnimatePresence } from "motion/react"
 import {
   Select,
@@ -12,85 +13,21 @@ import {
 } from "../ui/select"
 import { Button } from "../ui/button"
 import { X } from "lucide-react"
-import { getBrands, getStates, getCities } from "@/actions/get-filter-options"
 
-interface FilterOption {
-  id: number
-  name: string
+type ListingListSearchProps = {
+  title: string
+  filters: ListingFilters
+  brands: FilterOption[]
+  states: FilterOption[]
+  cities: FilterOption[]
 }
 
-export default function ListingListSearch({ title }: { title: string }) {
+export default function ListingListSearch({ title, filters, brands, states, cities }: ListingListSearchProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const { brand: brandId = "", state: stateId = "", city: cityId = "" } = filters
 
-  // Current filter values from URL
-  const brandId = searchParams.get("brand") || ""
-  const stateId = searchParams.get("state") || ""
-  const cityId = searchParams.get("city") || ""
-
-  // Available options
-  const [brands, setBrands] = useState<FilterOption[]>([])
-  const [states, setStates] = useState<FilterOption[]>([])
-  const [cities, setCities] = useState<FilterOption[]>([])
-
-  // Load brands and states on mount
-  useEffect(() => {
-    const loadOptions = async () => {
-      const [brandsData, statesData] = await Promise.all([
-        getBrands(),
-        getStates(),
-      ])
-      setBrands(brandsData)
-      setStates(statesData)
-    }
-    loadOptions()
-  }, [])
-
-  // Load cities when state changes
-  useEffect(() => {
-    if (stateId) {
-      const loadCities = async () => {
-        const citiesData = await getCities(parseInt(stateId))
-        setCities(citiesData)
-      }
-      loadCities()
-    } else {
-      setCities([])
-    }
-  }, [stateId])
-
-  // Build query params from all active filters
-  const buildQueryParams = (overrides: Record<string, string> = {}) => {
-    const params = new URLSearchParams()
-
-    const brand = overrides.brand ?? brandId
-    const state = overrides.state ?? stateId
-    const city = overrides.city ?? cityId
-
-    if (brand) params.set("brand", brand)
-    if (state) params.set("state", state)
-    if (city) params.set("city", city)
-
-    params.set("page", "1") // Reset to first page when filters change
-
-    return `?${params.toString()}`
-  }
-
-  const handleBrandChange = (value: string) => {
-    router.push(buildQueryParams({ brand: value, state: stateId, city: cityId }))
-  }
-
-  const handleStateChange = (value: string) => {
-    // Clear city when state changes
-    router.push(buildQueryParams({ brand: brandId, state: value, city: "" }))
-  }
-
-  const handleCityChange = (value: string) => {
-    router.push(buildQueryParams({ brand: brandId, state: stateId, city: value }))
-  }
-
-  const handleClearFilters = () => {
-    router.push("/")
+  function updateFilters(changes: Partial<Pick<ListingFilters, "brand" | "state" | "city">>) {
+    router.push(`?${listingQuery({ ...filters, ...changes, page: 1 })}`)
   }
 
   const hasActiveFilters = brandId || stateId || cityId
@@ -103,14 +40,14 @@ export default function ListingListSearch({ title }: { title: string }) {
       className="flex flex-col gap-4"
     >
       <div className="flex items-center justify-between">
-        <motion.h3
+        <motion.h2
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.4, delay: 0.1 }}
           className="font-semibold text-2xl tracking-tight text-muted-foreground"
         >
           {title}
-        </motion.h3>
+        </motion.h2>
         <AnimatePresence>
           {hasActiveFilters && (
             <motion.div
@@ -122,7 +59,7 @@ export default function ListingListSearch({ title }: { title: string }) {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={handleClearFilters}
+                onClick={() => updateFilters({ brand: "", state: "", city: "" })}
                 className="text-xs hover:bg-destructive/10 hover:text-destructive transition-colors"
               >
                 <X size={14} className="mr-1" />
@@ -155,9 +92,8 @@ export default function ListingListSearch({ title }: { title: string }) {
                   Marca: <strong>{brands.find(b => b.id.toString() === brandId)?.name || brandId}</strong>
                 </span>
                 <button
-                  onClick={() =>
-                    router.push(buildQueryParams({ brand: "", state: stateId, city: cityId }))
-                  }
+                  aria-label="Remover filtro de marca"
+                  onClick={() => updateFilters({ brand: "" })}
                   className="hover:opacity-60 transition-opacity"
                 >
                   <X size={14} />
@@ -176,9 +112,8 @@ export default function ListingListSearch({ title }: { title: string }) {
                   Estado: <strong>{states.find(s => s.id.toString() === stateId)?.name || stateId}</strong>
                 </span>
                 <button
-                  onClick={() =>
-                    router.push(buildQueryParams({ brand: brandId, state: "", city: "" }))
-                  }
+                  aria-label="Remover filtro de estado"
+                  onClick={() => updateFilters({ state: "", city: "" })}
                   className="hover:opacity-60 transition-opacity"
                 >
                   <X size={14} />
@@ -197,9 +132,8 @@ export default function ListingListSearch({ title }: { title: string }) {
                   Cidade: <strong>{cities.find(c => c.id.toString() === cityId)?.name || cityId}</strong>
                 </span>
                 <button
-                  onClick={() =>
-                    router.push(buildQueryParams({ brand: brandId, state: stateId, city: "" }))
-                  }
+                  aria-label="Remover filtro de cidade"
+                  onClick={() => updateFilters({ city: "" })}
                   className="hover:opacity-60 transition-opacity"
                 >
                   <X size={14} />
@@ -217,14 +151,11 @@ export default function ListingListSearch({ title }: { title: string }) {
         transition={{ duration: 0.4, delay: 0.15 }}
         className="flex flex-col sm:flex-row gap-2"
       >
-        <Select value={brandId} onValueChange={handleBrandChange}>
-          <SelectTrigger className="bg-background border-border/30 focus:ring-primary/30">
+        <Select value={brandId} onValueChange={(value) => updateFilters({ brand: value })}>
+          <SelectTrigger aria-label="Marca" className="bg-background border-border/30 focus:ring-primary/30">
             <SelectValue placeholder="Selecionar Marca" />
           </SelectTrigger>
           <SelectContent>
-            {brandId && (
-              <SelectItem value="">Limpar Marca</SelectItem>
-            )}
             {brands.map((brand) => (
               <SelectItem key={brand.id} value={brand.id.toString()}>
                 {brand.name}
@@ -233,14 +164,11 @@ export default function ListingListSearch({ title }: { title: string }) {
           </SelectContent>
         </Select>
 
-        <Select value={stateId} onValueChange={handleStateChange}>
-          <SelectTrigger className="bg-background border-border/30 focus:ring-primary/30">
+        <Select value={stateId} onValueChange={(value) => updateFilters({ state: value, city: "" })}>
+          <SelectTrigger aria-label="Estado" className="bg-background border-border/30 focus:ring-primary/30">
             <SelectValue placeholder="Selecionar Estado" />
           </SelectTrigger>
           <SelectContent>
-            {stateId && (
-              <SelectItem value="">Limpar Estado</SelectItem>
-            )}
             {states.map((state) => (
               <SelectItem key={state.id} value={state.id.toString()}>
                 {state.name}
@@ -250,14 +178,11 @@ export default function ListingListSearch({ title }: { title: string }) {
         </Select>
 
         {stateId && (
-          <Select value={cityId} onValueChange={handleCityChange}>
-            <SelectTrigger className="bg-background border-border/30 focus:ring-primary/30">
+          <Select value={cityId} onValueChange={(value) => updateFilters({ city: value })}>
+            <SelectTrigger aria-label="Cidade" className="bg-background border-border/30 focus:ring-primary/30">
               <SelectValue placeholder="Selecionar Cidade" />
             </SelectTrigger>
             <SelectContent>
-              {cityId && (
-                <SelectItem value="">Limpar Cidade</SelectItem>
-              )}
               {cities.map((city) => (
                 <SelectItem key={city.id} value={city.id.toString()}>
                   {city.name}

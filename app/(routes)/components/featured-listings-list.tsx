@@ -1,29 +1,21 @@
+import { getFilterOptions } from "@/actions/get-filter-options"
 import getListings from "@/actions/get-listings"
 import ListingList from "@/components/listing/listing-list"
-import { parseSearchParams } from "@/lib/search-params"
+import type { ListingFilters } from "@/lib/search-params"
 
-export default async function FeaturedListingsList({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined }
-}) {
-  const { page, per_page, brand, state, city } = parseSearchParams(searchParams)
-
-  // Fetch only the current page from the API with all active filters
-  const listings = await getListings({ brand, state, city, page, per_page })
-
-  // Since API returns only the current page, pagination is simpler
-  // hasNextPage = we got a full page (might have more)
-  // hasPreviousPage = we're not on page 1
-  const hasNextPage = listings.length === per_page
-  const hasPreviousPage = page > 1
+export default async function FeaturedListingsList({ filters }: { filters: ListingFilters }) {
+  const [{ items, hasNextPage }, options] = await Promise.all([
+    getListings(filters),
+    getFilterOptions(filters.state),
+  ])
 
   return (
     <ListingList
       title="Showroom"
-      items={listings}
+      items={items}
+      filters={filters}
+      options={options}
       hasNextPage={hasNextPage}
-      hasPreviousPage={hasPreviousPage}
     />
   )
 }
