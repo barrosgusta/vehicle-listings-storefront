@@ -1,7 +1,6 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { listingQuery, type ListingFilters } from "@/lib/search-params"
+import type { ListingFilters } from "@/lib/search-params"
 import type { FilterOption } from "@/types"
 import { motion, AnimatePresence } from "motion/react"
 import {
@@ -20,15 +19,11 @@ type ListingListSearchProps = {
   brands: FilterOption[]
   states: FilterOption[]
   cities: FilterOption[]
+  updateFilters: (changes: Partial<Pick<ListingFilters, "brand" | "state" | "city">>) => void
 }
 
-export default function ListingListSearch({ title, filters, brands, states, cities }: ListingListSearchProps) {
-  const router = useRouter()
+export default function ListingListSearch({ title, filters, brands, states, cities, updateFilters }: ListingListSearchProps) {
   const { brand: brandId = "", state: stateId = "", city: cityId = "" } = filters
-
-  function updateFilters(changes: Partial<Pick<ListingFilters, "brand" | "state" | "city">>) {
-    router.push(`?${listingQuery({ ...filters, ...changes, page: 1 })}`)
-  }
 
   const hasActiveFilters = brandId || stateId || cityId
 
@@ -178,7 +173,7 @@ export default function ListingListSearch({ title, filters, brands, states, citi
         </Select>
 
         {stateId && (
-          <Select value={cityId} onValueChange={(value) => updateFilters({ city: value })}>
+          <Select value={cityId} disabled={cities.length === 0} onValueChange={(value) => updateFilters({ city: value })}>
             <SelectTrigger aria-label="Cidade" className="bg-background border-border/30 focus:ring-primary/30">
               <SelectValue placeholder="Selecionar Cidade" />
             </SelectTrigger>
