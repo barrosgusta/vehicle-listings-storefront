@@ -19,8 +19,12 @@ test("keeps the live query, detail and access contract and displays only API rec
   await expect(page.locator('a[href^="/anuncio/"]')).toHaveCount(1)
   await expect(page.getByText("Modo demo")).toHaveCount(0)
   await expect(page.getByRole("combobox", { name: "Cidade" })).toContainText("Cidade da API")
+  await expect(page.getByText("Sem fotos")).toBeVisible()
   await listing.click()
-  await expect(page.getByRole("heading", { name: "Marca da API Modelo de teste" })).toBeVisible()
+  const heading = page.getByRole("heading", { name: "Marca da API Modelo de teste" })
+  await expect(heading).toBeVisible()
+  await expect.poll(async () => (await heading.boundingBox())?.y).toBeLessThan(220)
+  await expect(page.getByRole("button", { name: "Ampliar fotos do anúncio" })).toHaveCount(0)
 
   await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Synthetic contact" }))
   await page.getByRole("button", { name: "Conversar com o vendedor" }).click()

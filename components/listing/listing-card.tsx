@@ -85,8 +85,8 @@ export default function ListingCard({ data, index = 0 }: ListingCardProps) {
           className="group cursor-pointer"
         >
           <div className="rounded-2xl overflow-hidden bg-card border border-border/50 shadow-lg group-hover:shadow-xl transition-shadow duration-300">
-            <div className="aspect-[16/10] relative">
-              {cover && (
+            <div className="aspect-[16/10] relative bg-neutral-900">
+              {cover ? (
                 <Image
                   src={cover}
                   fill
@@ -94,8 +94,12 @@ export default function ListingCard({ data, index = 0 }: ListingCardProps) {
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover"
                 />
+              ) : (
+                <span className="absolute inset-x-0 top-1/3 text-center text-sm text-neutral-300">
+                  Sem fotos
+                </span>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
               {/* Cursor spotlight */}
               <motion.div

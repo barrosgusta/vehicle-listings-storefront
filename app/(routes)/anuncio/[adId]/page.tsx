@@ -26,20 +26,24 @@ export default async function AdPage({ params }: AdPageProps) {
     getFipePrice(ad),
   ])
 
+  const hasPhotos = ad.images.length > 0
+
   return (
-    <div className="relative pt-72 md:pt-96">
-      <div className="absolute top-0 w-full">
-        <div className="flex justify-center w-full">
-          <ImageCarousel data={ad} />
+    <div className={hasPhotos ? "relative pt-72 md:pt-96" : "pt-6 md:pt-10"}>
+      {hasPhotos && (
+        <div className="absolute top-0 w-full">
+          <div className="flex justify-center w-full">
+            <ImageCarousel data={ad} />
+          </div>
+          <div
+            className="hidden lg:block absolute bottom-0 left-0 right-0 pointer-events-none"
+            style={{
+              height: "50%",
+              background: "linear-gradient(to top, var(--background) 30%, transparent 100%)"
+            }}
+          />
         </div>
-        <div
-          className="hidden lg:block absolute bottom-0 left-0 right-0 pointer-events-none"
-          style={{
-            height: "50%",
-            background: "linear-gradient(to top, var(--background) 30%, transparent 100%)"
-          }}
-        />
-      </div>
+      )}
       <Container>
         <div>
           <div className="info-card-enter backdrop-blur-xl bg-card/80 rounded-2xl shadow-sm border border-border/50">
