@@ -8,6 +8,10 @@ A Brazilian Portuguese showroom for enthusiast cars. Browse by make and location
 
 [View the BMW 330i E46 detail screenshot](docs/screenshots/listing.webp)
 
+## Admin walkthrough
+
+[Download the admin walkthrough (MP4, 1:15)](docs/admin-walkthrough.mp4?raw=true). See a seller submit a vehicle, the pending listing stay hidden, and an admin approve it so it appears in the showroom. Recorded locally with fictional accounts and vehicle data.
+
 ## Run locally
 
 Use Node.js 24 and npm. From your checkout of the storefront, run:
